@@ -64,21 +64,6 @@
       background: #d5e7da;
     }
 
-    #choice {
-      margin-bottom: 14px;
-      padding: 14px;
-      border-radius: 9px;
-      background: #176b45;
-      color: white;
-      text-align: center;
-      line-height: 1.5;
-    }
-
-    .sections a.selected {
-      background: #176b45;
-      color: white;
-    }
-
     footer {
       text-align: center;
       font-size: 12px;
@@ -93,8 +78,6 @@
     <h1>Cevşen Hatmi</h1>
 
     <p>Okumaya başlamak istediğiniz bölümü seçiniz.</p>
-
-    <div id="choice" role="status" hidden></div>
 
     <div class="sections" id="sections"></div>
 
@@ -165,15 +148,6 @@
         }
         link.href = "https://calendar.google.com/calendar/u/0?cid=" +
           btoa(id + "@group.calendar.google.com").replace(/=+$/, "");
-
-        // Kişi bu sayfaya döndüğünde seçimini açıkça görsün
-        container.querySelectorAll("a").forEach((a) => a.classList.remove("selected"));
-        link.classList.add("selected");
-        const choice = document.getElementById("choice");
-        choice.textContent = "Seçiminiz: " + section +
-          ". Takvimi ekledikten sonra bugünün kaydında " + section + " yazmalıdır.";
-        choice.hidden = false;
-        choice.scrollIntoView({ block: "nearest" });
       });
 
       container.appendChild(link);
