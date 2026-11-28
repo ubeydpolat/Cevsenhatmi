@@ -1,90 +1,102 @@
 
-const TZ = "Europe/Istanbul";
-
-const SECTIONS = [
-  "İstiğfar ve Sureler",
-  "Cevşen 1",
-  "Cevşen 2",
-  "E. Kudsiye 1",
-  "E. Kudsiye 2",
-  "D. Nur 1",
-  "D. Nur 2",
-  "Sekine",
-  "M. Kur'an 1",
-  "M. Kur'an 2",
-  "Tahmidiye",
-  "H. Hülasa 1",
-  "H. Hülasa 2",
-  "Son Dualar"
-];
-
-function doGet(e) {
-  const start = Number(e.parameter.start);
-
-  if (!Number.isInteger(start) || start < 0 || start > 13) {
-    return HtmlService.createHtmlOutput("Geçersiz bölüm seçimi.");
-  }
-
-  return HtmlService.createHtmlOutput(createCalendar_(start));
-}
-
-function createCalendar_(start) {
-  const lock = LockService.getUserLock();
-  lock.waitLock(30000);
-
-  try {
-    const today = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
-    const key = "cevsen_" + today + "_" + start;
-    const props = PropertiesService.getUserProperties();
-
-    const previousId = props.getProperty(key);
-
-    if (previousId) {
-      return "Bu bölüm için bugün takvim zaten oluşturulmuş. " +
-        '<a href="https://calendar.google.com/calendar/u/0/r">Google Takvim’i aç</a>';
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#176b45">
+  <title>Cevşen Hatmi – Bölüm Seçimi</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      font-family: Arial, sans-serif;
+      background: #f3f7f3;
+      color: #24352b;
     }
+    main {
+      max-width: 520px;
+      margin: 25px auto;
+      padding: 25px 20px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px #00000012;
+    }
+    h1 {
+      text-align: center;
+      color: #176b45;
+      font-size: 25px;
+      margin: 5px 0 12px;
+    }
+    p {
+      text-align: center;
+      line-height: 1.6;
+      color: #58665d;
+      margin-bottom: 24px;
+    }
+    .sections {
+      display: grid;
+      gap: 10px;
+    }
+    a {
+      display: block;
+      padding: 15px;
+      border-radius: 9px;
+      background: #eaf3ed;
+      color: #176b45;
+      text-decoration: none;
+      font-weight: bold;
+      text-align: center;
+      border: 1px solid #d5e7da;
+    }
+    a:active { background: #d5e7da; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #7b887f;
+      margin-top: 22px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cevşen Hatmi</h1>
+    <p>Okumaya başlamak istediğiniz bölümü seçiniz.</p>
 
-    const calendar = Calendar.Calendars.insert({
-      summary: "Cevşen Hatmi - " + SECTIONS[start],
-      timeZone: TZ
+    <div class="sections" id="sections"></div>
+
+    <footer>Allah kabul etsin.</footer>
+  </main>
+
+  <script>
+    const APP_URL = "https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec";
+
+    const sections = [
+      "İstiğfar ve Sureler",
+      "Cevşen 1",
+      "Cevşen 2",
+      "E. Kudsiye 1",
+      "E. Kudsiye 2",
+      "D. Nur 1",
+      "D. Nur 2",
+      "Sekine",
+      "M. Kur'an 1",
+      "M. Kur'an 2",
+      "Tahmidiye",
+      "H. Hülasa 1",
+      "H. Hülasa 2",
+      "Son Dualar"
+    ];
+
+    const container = document.getElementById("sections");
+
+    sections.forEach((section, index) => {
+      const link = document.createElement("a");
+      link.textContent = section;
+      link.href = APP_URL + "?start=" + index;
+      container.appendChild(link);
     });
-
-    Calendar.CalendarList.insert({ id: calendar.id });
-
-    for (let i = 0; i < 14; i++) {
-      const sectionIndex = (start + i) % 14;
-      const eventDate = addDays_(today, i);
-      const nextDate = addDays_(today, i + 1);
-
-      Calendar.Events.insert({
-        summary: SECTIONS[sectionIndex],
-        start: { date: eventDate },
-        end: { date: nextDate },
-        recurrence: ["RRULE:FREQ=DAILY;INTERVAL=14"],
-        reminders: {
-          useDefault: false,
-          overrides: []
-        }
-      }, calendar.id);
-    }
-
-    props.setProperty(key, calendar.id);
-
-    return "Cevşen takviminiz oluşturuldu. " +
-      '<a href="https://calendar.google.com/calendar/u/0/r">Google Takvim’i aç</a>';
-
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-function addDays_(dateString, days) {
-  const parts = dateString.split("-").map(Number);
-  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
-
-  const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(date.getUTCDate()).padStart(2, "0");
-
-  return y + "-" + m + "-" + d;
-}
+  </script>
+</body>
+</html>
