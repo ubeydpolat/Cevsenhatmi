@@ -1,102 +1,169 @@
-
-const TIME_ZONE = "Europe/Istanbul";
-
-const SECTIONS = [
-  "İstiğfar ve Sureler",
-  "Cevşen 1",
-  "Cevşen 2",
-  "E. Kudsiye 1",
-  "E. Kudsiye 2",
-  "D. Nur 1",
-  "D. Nur 2",
-  "Sekine",
-  "M. Kur'an 1",
-  "M. Kur'an 2",
-  "Tahmidiye",
-  "H. Hülasa 1",
-  "H. Hülasa 2",
-  "Son Dualar"
-];
-
-function doGet(e) {
-  const selected = Number(e && e.parameter && e.parameter.start);
-
-  if (!Number.isInteger(selected) || selected < 0 || selected >= 14) {
-    return HtmlService.createHtmlOutput(
-      "Geçersiz bölüm seçimi. Lütfen Cevşen Hatmi sayfasından tekrar deneyin."
-    );
-  }
-
-  const today = Utilities.formatDate(
-    new Date(), TIME_ZONE, "yyyy-MM-dd"
-  );
-
-  const propertyKey =
-    "CEVSEN_" + today.replace(/-/g, "") + "_" + selected;
-
-  const properties = PropertiesService.getUserProperties();
-
-  // Aynı bölüm aynı gün yeniden seçilirse kopya takvim oluşturma.
-  const savedId = properties.getProperty(propertyKey);
-
-  if (savedId) {
-    const existingCalendar = CalendarApp.getCalendarById(savedId);
-
-    if (existingCalendar) {
-      return successPage(existingCalendar.getName());
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cevşen Hatmi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-  }
 
-  const selectedName = SECTIONS[selected];
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f3f4f6;
+      color: #111827;
+      padding: 12px;
+    }
 
-  const calendarName =
-    "Cevşen Hatmi - " + selectedName + " başlangıçlı - " + today;
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
 
-  const calendar = CalendarApp.createCalendar(calendarName, {
-    timeZone: TIME_ZONE,
-    description:
-      "Seçilen bölümden başlayan kişisel 14 günlük Cevşen Hatmi programı."
-  });
+    .header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 16px 18px;
+    }
 
-  // Başlangıç tarihi bugündür.
-  const startDate = Utilities.parseDate(
-    today, TIME_ZONE, "yyyy-MM-dd"
-  );
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
 
-  // Her bölüm 14 günde bir tekrarlanır.
-  for (let i = 0; i < SECTIONS.length; i++) {
-    const offset = (i - selected + 14) % 14;
+    .header p {
+      font-size: 16px;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
 
-    const eventDate = new Date(startDate);
-    eventDate.setDate(eventDate.getDate() + offset);
+    .list {
+      padding: 6px 12px;
+    }
 
-    const recurrence = CalendarApp.newRecurrence()
-      .addDailyRule()
-      .interval(14);
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 6px;
+      border-bottom: 1px solid #e5e7eb;
+    }
 
-    calendar.createAllDayEventSeries(
-      SECTIONS[i],
-      eventDate,
-      recurrence
-    );
-  }
+    .row:last-child {
+      border-bottom: none;
+    }
 
-  properties.setProperty(propertyKey, calendar.getId());
+    .title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #111827;
+    }
 
-  return successPage(calendarName);
-}
+    .btn {
+      display: inline-block;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
 
-function successPage(calendarName) {
-  return HtmlService.createHtmlOutput(
-    '<div style="font-family:Arial;text-align:center;padding:35px;">' +
-    '<h2>Programınız hazır!</h2>' +
-    '<p><b>' + calendarName + '</b></p>' +
-    '<p>14 bölümlük kişisel Cevşen Hatmi takviminiz oluşturuldu.</p>' +
-    '<p>Etkinlikler tam gün sürecek ve 14 günde bir tekrarlanacak.</p>' +
-    '<p>Otomatik alarm eklenmedi.</p>' +
-    '<a href="https://calendar.google.com/calendar/u/0/r" ' +
-    'style="display:inline-block;padding:12px 20px;background:#4285f4;' +
-    'color:white;text-decoration:none;border-radius:6px;">Google Takvim’i aç</a>' +
-    '</div>'
-  );
-}
+    .btn:hover {
+      background-color: #1e40af;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Cevşen Hatmi</h1>
+      <p>14 günlük cevşen programınızı takviminize eklemek için bugün okuyacağınız kısmı seçiniz.</p>
+    </div>
+
+    <div class="list">
+      <div class="row">
+        <span class="title">İstiğfar ve sureler</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=MTYxZGI1M2Y2NDM2Mzg4OTJjYTE2NmRiNWVmZWFmZDA2MjYzYTY0MjQwMjBkOGQ0N2I3MTdjZDE2N2RiODdiZkBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">Cevşen 1</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=OTUyNTFkZDJmZjI1ZGVkYjc1ODQ2YWNkYzg5NjRmMzczOTU5OTllNGYzNWE5ZmMyYjE4NmY0OGZhZWQ5Y2E1ZUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">Cevşen 2</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=YzYyMmZiMmE2YzNhZmUxODI0YTIzZmIzZTkyMGM3MWE5ZTYyODgzZTJkN2EyZjM5YmEzNDBjOTQ1OGMwNzIwNEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">E. Kudsiye 1</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=OTY3ZDQ5YzBiNWViZGFmYzEyYzczYjViNmI2ZTJjZjM0YzI4NWI0NGY2MTBkYTkwZTk1YjE3NmU4Y2RiNWJhZEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">E. Kudsiye 2</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=ZGI0NzgwN2E0ODIyMzQyZDNmYzY3NzAwZjI4ZDFiOWM0ODk3MmYxYTUxYTE1OTExMTNlYzFiZTk5MTE3OTc2OEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">D. Nur 1</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=YzJmZDBjMzBmNjZiYTIzM2NjMzdjNGIxODk4MTgwNTYyZTdlYTc2NGYzMmI3N2RiNDY5Y2FlODVmYjkzNmNhOUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">D. Nur 2</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=NDBlM2IyNjIyOTBhMzNjY2Y2NGM5YWZkNzEwOWRlMjgwNmYzODE4NGFjZWJlOGUwMTRjZWI1ZWExODEzZTM4YUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">Sekine</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=MTUyODZjOTNhZTg3OWI2YTRjNDUzMDA3Y2Q5YjM2MzNjMDA1M2U0NzU5NmM3N2Y5OTk3YTVkYjU3MWQ5YTljY0Bncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">M. Kur'an 1</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=NzY5NjY2ZGUzMzc1MmRmYmFjMTQzN2ExYjE0NGMyMGVkZDhjMWU5MjhlZTE1YzNkODJkYmRlYjE4ZTY0N2JjZUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">M. Kur'an 2</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=MGE2YzAxZTk0MDdjY2UxZWMzMDhmZDQ6OTdjMmU0YTE0MTNhYWI1OWQxZjVmZjM4YTZhNWExYTIyNmMxZDUzYkBncm91cC5jYWxlbmRhci5nb29nbGUuY9t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">Tahmidiye</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=N2Y5Y2JlNDlkNjVhNDIxZGZiMjNlMTlhNzk1MTU0ZjQzNmFmYzgyODVlZWJkZmFhMWExOTk4ZmVjMTc0NWQ3NUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">H. Hülasa 1</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=ZWYxNjgyM2MxNWY0NDZkMzVlNzc1OTRlMTZmNDQzYzIxOTYzZWE1ZmYzZjZiZjU3YTc5ZDhiNmQzYjhkNjdjZEBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">H. Hülasa 2</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=M2I5MjRiMjNlNjljNTJiMDY2YTI2NzY1OTgxMzEwZTA2Y2VhNmZiNTMyMDE5M2VkM2VjZTgxNzliZGM1OWQ3ZUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+
+      <div class="row">
+        <span class="title">Son Dualar</span>
+        <a class="btn" href="https://calendar.google.com/calendar/u/0?cid=ZWYwNWZhMmE3MDAwNTNiNTY3ZTQ1Nzc4MWJmZDI4NTI5NDQ2MmFiNTUxM2I0ZDZhYjkyMmY5NzgxYzg2NmM3NUBncm91cC5jYWxlbmRhci5nb29nbGUuY29t" target="_blank" rel="noopener noreferrer">Takvime Ekle</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
