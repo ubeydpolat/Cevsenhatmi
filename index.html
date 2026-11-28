@@ -1,193 +1,90 @@
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cevşen Hatmi</title>
-  <style>
-    * {
-      box-sizing: border-box;
+const TZ = "Europe/Istanbul";
+
+const SECTIONS = [
+  "İstiğfar ve Sureler",
+  "Cevşen 1",
+  "Cevşen 2",
+  "E. Kudsiye 1",
+  "E. Kudsiye 2",
+  "D. Nur 1",
+  "D. Nur 2",
+  "Sekine",
+  "M. Kur'an 1",
+  "M. Kur'an 2",
+  "Tahmidiye",
+  "H. Hülasa 1",
+  "H. Hülasa 2",
+  "Son Dualar"
+];
+
+function doGet(e) {
+  const start = Number(e.parameter.start);
+
+  if (!Number.isInteger(start) || start < 0 || start > 13) {
+    return HtmlService.createHtmlOutput("Geçersiz bölüm seçimi.");
+  }
+
+  return HtmlService.createHtmlOutput(createCalendar_(start));
+}
+
+function createCalendar_(start) {
+  const lock = LockService.getUserLock();
+  lock.waitLock(30000);
+
+  try {
+    const today = Utilities.formatDate(new Date(), TZ, "yyyy-MM-dd");
+    const key = "cevsen_" + today + "_" + start;
+    const props = PropertiesService.getUserProperties();
+
+    const previousId = props.getProperty(key);
+
+    if (previousId) {
+      return "Bu bölüm için bugün takvim zaten oluşturulmuş. " +
+        '<a href="https://calendar.google.com/calendar/u/0/r">Google Takvim’i aç</a>';
     }
 
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #f3f4f6;
-      font-family: Arial, sans-serif;
-      color: #1f2937;
+    const calendar = Calendar.Calendars.insert({
+      summary: "Cevşen Hatmi - " + SECTIONS[start],
+      timeZone: TZ
+    });
+
+    Calendar.CalendarList.insert({ id: calendar.id });
+
+    for (let i = 0; i < 14; i++) {
+      const sectionIndex = (start + i) % 14;
+      const eventDate = addDays_(today, i);
+      const nextDate = addDays_(today, i + 1);
+
+      Calendar.Events.insert({
+        summary: SECTIONS[sectionIndex],
+        start: { date: eventDate },
+        end: { date: nextDate },
+        recurrence: ["RRULE:FREQ=DAILY;INTERVAL=14"],
+        reminders: {
+          useDefault: false,
+          overrides: []
+        }
+      }, calendar.id);
     }
 
-    .container {
-      max-width: 640px;
-      margin: 20px auto;
-      background: #ffffff;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    }
+    props.setProperty(key, calendar.id);
 
-    header {
-      background: #1e293b;
-      color: #ffffff;
-      padding: 25px 20px;
-      text-align: center;
-    }
+    return "Cevşen takviminiz oluşturuldu. " +
+      '<a href="https://calendar.google.com/calendar/u/0/r">Google Takvim’i aç</a>';
 
-    header h1 {
-      margin: 0 0 12px;
-      font-size: 25px;
-    }
+  } finally {
+    lock.releaseLock();
+  }
+}
 
-    header p {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.6;
-    }
+function addDays_(dateString, days) {
+  const parts = dateString.split("-").map(Number);
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
 
-    .sections {
-      padding: 15px 20px;
-    }
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
 
-    .section {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 0;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .section:last-child {
-      border-bottom: none;
-    }
-
-    .section-name {
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .button {
-      display: inline-block;
-      flex-shrink: 0;
-      padding: 10px 16px;
-      background: #1d4ed8;
-      color: #ffffff;
-      text-decoration: none;
-      border-radius: 7px;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .button:hover {
-      background: #1e40af;
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 10px;
-      }
-
-      .sections {
-        padding: 12px 15px;
-      }
-
-      .section-name {
-        font-size: 14px;
-      }
-
-      .button {
-        padding: 9px 12px;
-        font-size: 13px;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container">
-
-    <header>
-      <h1>Cevşen Hatmi</h1>
-      <p>
-        14 günlük cevşen programınızı takviminize eklemek için
-        bugün okuyacağınız kısmı seçiniz.
-      </p>
-    </header>
-
-    <div class="sections">
-
-      <div class="section">
-        <span class="section-name">İstiğfar ve sureler</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=0">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">Cevşen 1</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=1">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">Cevşen 2</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=2">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">E. Kudsiye 1</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=3">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">E. Kudsiye 2</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=4">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">D. Nur 1</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=5">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">D. Nur 2</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=6">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">Sekine</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=7">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">M. Kur'an 1</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=8">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">M. Kur'an 2</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=9">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">Tahmidiye</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=10">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">H. Hülasa 1</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=11">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">H. Hülasa 2</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=12">Takvime Ekle</a>
-      </div>
-
-      <div class="section">
-        <span class="section-name">Son Dualar</span>
-        <a class="button" href="https://script.google.com/macros/s/AKfycbzK-cmXmCFjsdbOqVOadCulSXfVF6eeatK05VlRGS7k7XBbylzrYMMA28ZtJNNbmJ4vZQ/exec?start=13">Takvime Ekle</a>
-      </div>
-
-    </div>
-  </div>
-</body>
-</html>
+  return y + "-" + m + "-" + d;
+}
