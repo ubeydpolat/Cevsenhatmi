@@ -185,6 +185,16 @@
       "ef05fa2a700053b567e457781bfd285294462ab5513b4d6ab922f9781c866c75"  // Son Dualar
     ];
 
+    // iPhone/iPad: Google'ın eski mobil ekranı takvim eklemediği için
+    // webcal:// ile iPhone'un kendi Takvim uygulamasına abone edilir
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function webcalUrl(id) {
+      return "webcal://calendar.google.com/calendar/ical/" +
+        encodeURIComponent(id + "@group.calendar.google.com") + "/public/basic.ics";
+    }
+
     // Seçilen bölümün bugün (Türkiye saati) okunduğu takvimi bulur
     function calendarFor(section, now) {
       const today = new Intl.DateTimeFormat("en-CA", {
@@ -198,6 +208,9 @@
     const warning = document.getElementById("warning");
     const yes = document.getElementById("yes");
     let pending = null;
+
+    // iPhone'da yeni sekme açılmaz, sayfa yerinde kalır
+    if (isIOS) yes.target = "_self";
 
     // Bu telefonda daha önce yapılan seçimler
     let memory = [];
@@ -234,7 +247,7 @@
 
       link.textContent = section;
       link.href = "#";
-      link.target = "_blank";
+      link.target = isIOS ? "_self" : "_blank";
       link.rel = "noopener noreferrer";
 
       link.addEventListener("click", (event) => {
@@ -244,8 +257,10 @@
           alert("Bu bölümün bugünkü takvimi henüz hazır değil.");
           return;
         }
-        const url = "https://calendar.google.com/calendar/u/0?cid=" +
-          btoa(id + "@group.calendar.google.com").replace(/=+$/, "");
+        const url = isIOS
+          ? webcalUrl(id)
+          : "https://calendar.google.com/calendar/u/0?cid=" +
+            btoa(id + "@group.calendar.google.com").replace(/=+$/, "");
         const choices = loadChoices();
 
         if (!choices.length) {
