@@ -170,102 +170,12 @@
     // 28 Kasım 2026'ya göre sıralı 14 takvim
     const CALENDARS = [
       "161db53f643638892ca166db5efeafd06263a6424020d8d47b717cd167db87bf", // İstiğfar ve sureler
-      "bd04121a782e2e88650351b5a519f4367ffa38ff9b689ed49cb3681d345caac0", // Cevşen 1
+      "82379327af20fe1b28c2aec5ba4393d5dd875c8766949fe4a627589eebf0f45d", // Cevşen 1
       "c622fb2a6c3afe1824a23fb3e920c71a9e62883e2d7a2f39ba340c9458c07204", // Cevşen 2
       "967d49c0b5ebdafc12c73b5b6b6e2cf34c285b44f610da90e95b176e8cdb5bad", // E. Kudsiye 1
       "db47807a4822342d3fc67700f28d1b9c48972f1a51a1591113ec1be991179768", // E. Kudsiye 2
-      "c2fd0c30f66ba233cc37c4b1898180562e7ea764f32b77db469cae85fb936ca9", // D. Nur 1
+      "22d0b5eca749addd8bf726f2f9f3f2467ef7602862537ec6eca1cbff89cfa7c1", // D. Nur 1
       "40e3b262290a33ccf64c9afd7109de2806f38184acebe8e014ceb5ea1813e38a", // D. Nur 2
       "15286c93ae879b6a4c453007cd9b3633c0053e47596c77f9997a5db571d9a9cc", // Sekine
       "769666de33752dfbac1437a1b144c20edd8c1e928ee15c3d82dbdeb18e647bce", // M. Kur'an 1
-      "0a6c01e9407cce1ec308fd4697c2e4a1413aab59d1f5ff38a6a5a1a226c1d53b", // M. Kur'an 2
-      "7f9cbe49d65a421dfb23e19a795154f436afc8285eebdfaa1a1998fec1745d75", // Tahmidiye
-      "ef16823c15f446d35e77594e16f443c21963ea5ff3f6bf57a79d8b6d3b8d67cd", // H. Hülasa 1
-      "3b924b23e69c52b066a26765981310e06cea6fb5320193ed3ece8179bdc59d7e", // H. Hülasa 2
-      "ef05fa2a700053b567e457781bfd285294462ab5513b4d6ab922f9781c866c75"  // Son Dualar
-    ];
-
-    // Seçilen bölümün bugün (Türkiye saati) okunduğu takvimi bulur
-    function calendarFor(section, now) {
-      const today = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
-      }).format(now);
-      const days = Math.round((Date.parse(today) - Date.parse("2026-11-28")) / 86400000);
-      return (((section - 2 - days) % 14) + 14) % 14;
-    }
-
-    const container = document.getElementById("sections");
-    const warning = document.getElementById("warning");
-    const yes = document.getElementById("yes");
-    let pending = null;
-
-    // Bu telefonda daha önce yapılan seçimler
-    let memory = [];
-
-    function loadChoices() {
-      try {
-        const saved = JSON.parse(localStorage.getItem("cevsenSecimleri"));
-        if (Array.isArray(saved)) memory = saved;
-      } catch (e) {}
-      return memory;
-    }
-
-    function saveChoice(choice) {
-      memory = loadChoices()
-        .filter((c) => c.section !== choice.section || c.id !== choice.id)
-        .concat(choice);
-      try {
-        localStorage.setItem("cevsenSecimleri", JSON.stringify(memory));
-      } catch (e) {}
-    }
-
-    // Pencere kapanması bağlantı açıldıktan sonra yapılır
-    yes.addEventListener("click", () => {
-      saveChoice(pending);
-      setTimeout(() => { warning.hidden = true; }, 0);
-    });
-
-    document.getElementById("no").addEventListener("click", () => {
-      warning.hidden = true;
-    });
-
-    sections.forEach((section, index) => {
-      const link = document.createElement("a");
-
-      link.textContent = section;
-      link.href = "#";
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-
-      link.addEventListener("click", (event) => {
-        const id = CALENDARS[calendarFor(index, new Date())];
-        if (!id) {
-          event.preventDefault();
-          alert("Bu bölümün bugünkü takvimi henüz hazır değil.");
-          return;
-        }
-        const url = "https://calendar.google.com/calendar/u/0?cid=" +
-          btoa(id + "@group.calendar.google.com").replace(/=+$/, "");
-        const choices = loadChoices();
-
-        if (!choices.length) {
-          link.href = url;
-          saveChoice({ section: index, id: id });
-          return;
-        }
-
-        event.preventDefault();
-        pending = { section: index, id: id };
-        yes.href = url;
-        const same = choices.some((c) => c.section === index || c.id === id);
-        document.getElementById("message").textContent =
-          (same ? "Bu kısım daha önce yüklendi." : "Daha önce bir Cevşen takvimi yüklendi.") +
-          " Mükerrer kayıt olacak. Yüklemek istediğinize emin misiniz?";
-        warning.hidden = false;
-      });
-
-      container.appendChild(link);
-    });
-  </script>
-</body>
-</html>
+      "0a6c01e9407cce1ec308fd4697c2e4a1413aab59d1f5ff38a6a5a1a226c1d5
