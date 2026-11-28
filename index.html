@@ -64,6 +64,61 @@
       background: #d5e7da;
     }
 
+    #warning {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #000000a6;
+    }
+
+    #warning[hidden] {
+      display: none;
+    }
+
+    .box {
+      width: 100%;
+      max-width: 420px;
+      padding: 24px 20px;
+      border-radius: 16px;
+      background: white;
+    }
+
+    .box p {
+      font-size: 20px;
+      color: #24352b;
+      margin: 0 0 20px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .buttons a,
+    .buttons button {
+      padding: 15px;
+      border: 1px solid #176b45;
+      border-radius: 9px;
+      font: bold 18px Arial, sans-serif;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .buttons a {
+      background: #176b45;
+      color: white;
+    }
+
+    .buttons button {
+      background: white;
+      color: #176b45;
+    }
+
     footer {
       text-align: center;
       font-size: 12px;
@@ -83,6 +138,16 @@
 
     <footer>Allah kabul etsin.</footer>
   </main>
+
+  <div id="warning" role="dialog" aria-modal="true" aria-labelledby="message" hidden>
+    <div class="box">
+      <p id="message"></p>
+      <div class="buttons">
+        <a id="yes" target="_blank" rel="noopener noreferrer">Evet</a>
+        <button id="no" type="button">Hayır</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const sections = [
@@ -130,6 +195,39 @@
     }
 
     const container = document.getElementById("sections");
+    const warning = document.getElementById("warning");
+    const yes = document.getElementById("yes");
+    let pending = null;
+
+    // Bu telefonda daha önce yapılan seçimler
+    let memory = [];
+
+    function loadChoices() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("cevsenSecimleri"));
+        if (Array.isArray(saved)) memory = saved;
+      } catch (e) {}
+      return memory;
+    }
+
+    function saveChoice(choice) {
+      memory = loadChoices()
+        .filter((c) => c.section !== choice.section || c.id !== choice.id)
+        .concat(choice);
+      try {
+        localStorage.setItem("cevsenSecimleri", JSON.stringify(memory));
+      } catch (e) {}
+    }
+
+    // Pencere kapanması bağlantı açıldıktan sonra yapılır
+    yes.addEventListener("click", () => {
+      saveChoice(pending);
+      setTimeout(() => { warning.hidden = true; }, 0);
+    });
+
+    document.getElementById("no").addEventListener("click", () => {
+      warning.hidden = true;
+    });
 
     sections.forEach((section, index) => {
       const link = document.createElement("a");
@@ -146,8 +244,24 @@
           alert("Bu bölümün bugünkü takvimi henüz hazır değil.");
           return;
         }
-        link.href = "https://calendar.google.com/calendar/u/0?cid=" +
+        const url = "https://calendar.google.com/calendar/u/0?cid=" +
           btoa(id + "@group.calendar.google.com").replace(/=+$/, "");
+        const choices = loadChoices();
+
+        if (!choices.length) {
+          link.href = url;
+          saveChoice({ section: index, id: id });
+          return;
+        }
+
+        event.preventDefault();
+        pending = { section: index, id: id };
+        yes.href = url;
+        const same = choices.some((c) => c.section === index || c.id === id);
+        document.getElementById("message").textContent =
+          (same ? "Bu kısım daha önce yüklendi." : "Daha önce bir Cevşen takvimi yüklendi.") +
+          " Mükerrer kayıt olacak. Yüklemek istediğinize emin misiniz?";
+        warning.hidden = false;
       });
 
       container.appendChild(link);
