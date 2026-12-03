@@ -30,29 +30,36 @@ const $=id=>document.getElementById(id);
 if(who)$("who").textContent=who+" için numara seç";
 const ok="contacts" in navigator&&"select" in navigator.contacts;
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.textContent="Kopyalandı";$("msg").textContent="Numara kopyalandı. Claude'a dönüp telefon kutusuna uzun basarak yapıştırın ve Kaydet'e dokunun.";return true}catch(e){$("msg").textContent="Otomatik kopyalanamadı: numaraya uzun basıp kopyalayın.";return false}}
+// Chrome'a geçiş seçenekleri (her zaman gösterilir)
+const url="https://ubeydpolat.github.io/Cevsenhatmi/rehber.html"+(location.hash||"");
+const alt=document.createElement("div");alt.style.marginTop="18px";
+const ap=document.createElement("p");ap.textContent="Rehber açılmıyorsa sayfayı Chrome'da açın:";
+const a=document.createElement("a");a.href="intent://ubeydpolat.github.io/Cevsenhatmi/rehber.html#Intent;scheme=https;package=com.android.chrome;end";
+a.textContent="Chrome'da aç";a.style.cssText="display:block;padding:16px;border-radius:14px;background:#566d70;color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none";
+const c=document.createElement("button");c.textContent="Bağlantıyı kopyala";c.style.cssText="margin-top:10px;background:#8aa0a2;font-size:1rem;padding:14px";
+c.onclick=async()=>{try{await navigator.clipboard.writeText(url);c.textContent="Kopyalandı — Chrome'a yapıştırın"}catch(e){c.textContent=url}};
+alt.append(ap,a,c);document.querySelector("main").append(alt);
 if(!ok){
  $("pickBtn").hidden=true;
  $("msg").textContent="Bu tarayıcı rehberi açamıyor. Aşağıdaki düğmeyle sayfayı Chrome'da açın, orada “Rehberi aç”a dokunun.";
- const url="https://ubeydpolat.github.io/Cevsenhatmi/rehber.html"+(location.hash||"");
- const a=document.createElement("a");a.href="intent://ubeydpolat.github.io/Cevsenhatmi/rehber.html#Intent;scheme=https;package=com.android.chrome;end";
- a.textContent="Chrome'da aç";a.style.cssText="display:block;padding:18px;border-radius:14px;background:#0f6b66;color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none;margin-top:12px";
- const c=document.createElement("button");c.textContent="Bağlantıyı kopyala";c.style.cssText="margin-top:10px;background:#566d70";
- c.onclick=async()=>{try{await navigator.clipboard.writeText(url);c.textContent="Kopyalandı — Chrome'a yapıştırın"}catch(e){c.textContent=url}};
- $("out").append(a,c);
+ a.style.background="#0f6b66";
 }else{
  $("pickBtn").onclick=async()=>{
+  $("msg").textContent="Rehber açılıyor…";
+  let answered=false;
+  const t=setTimeout(()=>{if(!answered&&!document.hidden){$("msg").textContent="Bu tarayıcı rehberi açmadı. Aşağıdaki “Chrome'da aç” düğmesini kullanın.";a.style.background="#0f6b66"}},2500);
   try{
-   const res=await navigator.contacts.select(["name","tel"],{multiple:false});
-   const c=res&&res[0];$("out").replaceChildren();
-   if(!c){$("msg").textContent="Kişi seçilmedi.";return}
-   const tels=[...new Set((c.tel||[]).map(x=>String(x).trim()).filter(Boolean))];
+   const res=await navigator.contacts.select(["name","tel"],{multiple:false});answered=true;clearTimeout(t);
+   const c0=res&&res[0];$("out").replaceChildren();
+   if(!c0){$("msg").textContent="Kişi seçilmedi.";return}
+   const tels=[...new Set((c0.tel||[]).map(x=>String(x).trim()).filter(Boolean))];
    if(!tels.length){$("msg").textContent="Bu kişide telefon numarası yok.";return}
-   tels.forEach((t,i)=>{const d=document.createElement("div");d.className="n";const b=document.createElement("b");b.textContent=t;
-    const k=document.createElement("button");k.textContent="Kopyala";k.onclick=()=>copy(t,k);d.append(b,k);$("out").append(d)});
-   const nm=(c.name&&c.name[0])||"";if(nm)$("who").textContent=nm;
+   tels.forEach(tn=>{const d=document.createElement("div");d.className="n";const b=document.createElement("b");b.textContent=tn;
+    const k=document.createElement("button");k.textContent="Kopyala";k.onclick=()=>copy(tn,k);d.append(b,k);$("out").append(d)});
+   const nm=(c0.name&&c0.name[0])||"";if(nm)$("who").textContent=nm;
    if(tels.length==1)copy(tels[0],$("out").querySelector(".n button"));
    else $("msg").textContent="Birden fazla numara var: kullanmak istediğinizin yanındaki Kopyala'ya dokunun.";
-  }catch(e){$("msg").textContent="Rehber açılamadı. Tarayıcıya rehber izni verip yeniden deneyin."}
+  }catch(e){answered=true;clearTimeout(t);$("msg").textContent="Bu tarayıcı rehberi açamadı. Aşağıdaki “Chrome'da aç” düğmesini kullanın.";a.style.background="#0f6b66"}
  };
 }
 }
