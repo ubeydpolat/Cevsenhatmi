@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rehberden seç</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:18px/1.45 system-ui,-apple-system,sans-serif;background:#eef3f2;color:#132a2d}
+@media (prefers-color-scheme:dark){body{background:#0d191b;color:#e4efee}.n{background:#14262a!important}}
+main{text-align:center;padding:24px;max-width:440px;width:100%;box-sizing:border-box}
+h1{font-size:1.3rem;margin:0 0 6px}
+p{color:#566d70;font-size:.95rem;margin:8px 0}
+button{font:inherit;display:block;width:100%;padding:18px;border-radius:14px;border:0;background:#0f6b66;color:#fff;font-weight:700;font-size:1.2rem;cursor:pointer}
+.n{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;text-align:left}
+.n b{font-size:1.15rem;user-select:all}.n button{width:auto;padding:10px 14px;font-size:1rem}
+#out{margin-top:16px}
+</style></head><body>
+<main>
+ <p>Cevşen Hatimi Panosu</p>
+ <h1 id="who">Telefon numarası seç</h1>
+ <button id="pickBtn">📇 Rehberi aç</button>
+ <div id="out"></div>
+ <p id="msg"></p>
+</main>
+<script>
+{
+// Kişi adı adresin # kısmında gelir (sunucuya gönderilmez); yalnızca ekranda gösterilir.
+const who=decodeURIComponent((location.hash||"").slice(1)).slice(0,60);
+const $=id=>document.getElementById(id);
+if(who)$("who").textContent=who+" için numara seç";
+const ok="contacts" in navigator&&"select" in navigator.contacts;
+async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.textContent="Kopyalandı";$("msg").textContent="Numara kopyalandı. Claude'a dönüp telefon kutusuna uzun basarak yapıştırın ve Kaydet'e dokunun.";return true}catch(e){$("msg").textContent="Otomatik kopyalanamadı: numaraya uzun basıp kopyalayın.";return false}}
+if(!ok){
+ $("pickBtn").hidden=true;
+ $("msg").textContent="Bu tarayıcı rehberi açamıyor. Bu sayfayı Android'de Chrome ile açın ya da numarayı rehberden kendiniz kopyalayın.";
+}else{
+ $("pickBtn").onclick=async()=>{
+  try{
+   const res=await navigator.contacts.select(["name","tel"],{multiple:false});
+   const c=res&&res[0];$("out").replaceChildren();
+   if(!c){$("msg").textContent="Kişi seçilmedi.";return}
+   const tels=[...new Set((c.tel||[]).map(x=>String(x).trim()).filter(Boolean))];
+   if(!tels.length){$("msg").textContent="Bu kişide telefon numarası yok.";return}
+   tels.forEach((t,i)=>{const d=document.createElement("div");d.className="n";const b=document.createElement("b");b.textContent=t;
+    const k=document.createElement("button");k.textContent="Kopyala";k.onclick=()=>copy(t,k);d.append(b,k);$("out").append(d)});
+   const nm=(c.name&&c.name[0])||"";if(nm)$("who").textContent=nm;
+   if(tels.length==1)copy(tels[0],$("out").querySelector(".n button"));
+   else $("msg").textContent="Birden fazla numara var: kullanmak istediğinizin yanındaki Kopyala'ya dokunun.";
+  }catch(e){$("msg").textContent="Rehber açılamadı. Tarayıcıya rehber izni verip yeniden deneyin."}
+ };
+}
+}
+</script>
+</body></html>
