@@ -32,7 +32,13 @@ const ok="contacts" in navigator&&"select" in navigator.contacts;
 async function copy(t,btn){try{await navigator.clipboard.writeText(t);if(btn)btn.textContent="Kopyalandı";$("msg").textContent="Numara kopyalandı. Claude'a dönüp telefon kutusuna uzun basarak yapıştırın ve Kaydet'e dokunun.";return true}catch(e){$("msg").textContent="Otomatik kopyalanamadı: numaraya uzun basıp kopyalayın.";return false}}
 if(!ok){
  $("pickBtn").hidden=true;
- $("msg").textContent="Bu tarayıcı rehberi açamıyor. Bu sayfayı Android'de Chrome ile açın ya da numarayı rehberden kendiniz kopyalayın.";
+ $("msg").textContent="Bu tarayıcı rehberi açamıyor. Aşağıdaki düğmeyle sayfayı Chrome'da açın, orada “Rehberi aç”a dokunun.";
+ const url="https://ubeydpolat.github.io/Cevsenhatmi/rehber.html"+(location.hash||"");
+ const a=document.createElement("a");a.href="intent://ubeydpolat.github.io/Cevsenhatmi/rehber.html#Intent;scheme=https;package=com.android.chrome;end";
+ a.textContent="Chrome'da aç";a.style.cssText="display:block;padding:18px;border-radius:14px;background:#0f6b66;color:#fff;font-weight:700;font-size:1.2rem;text-decoration:none;margin-top:12px";
+ const c=document.createElement("button");c.textContent="Bağlantıyı kopyala";c.style.cssText="margin-top:10px;background:#566d70";
+ c.onclick=async()=>{try{await navigator.clipboard.writeText(url);c.textContent="Kopyalandı — Chrome'a yapıştırın"}catch(e){c.textContent=url}};
+ $("out").append(a,c);
 }else{
  $("pickBtn").onclick=async()=>{
   try{
