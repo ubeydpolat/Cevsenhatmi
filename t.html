@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cevşen Hatmi Takvimi</title>
+<meta name="description" content="Takviminize eklemek için dokunun.">
+<meta property="og:title" content="Cevşen Hatmi Takvimi">
+<meta property="og:description" content="Takviminize eklemek için dokunun.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<style>
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; background: #f6f4ef; color: #1d2b24; text-align: center; }
+  main { box-sizing: border-box; min-height: 100vh; max-width: 640px; margin: 0 auto; padding: 40px 22px; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+  h1 { font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.2; margin: 0; color: #14623a; }
+  p { font-size: clamp(1.35rem, 5.5vw, 1.7rem); line-height: 1.45; margin: 0; }
+  a.btn { display: block; padding: 26px 18px; border-radius: 16px; background: #1f8f4e; color: #fff; font-size: clamp(1.6rem, 7vw, 2.1rem); font-weight: 800; text-decoration: none; box-shadow: 0 4px 14px rgba(20, 98, 58, .3); }
+  a.btn:active { transform: scale(.98); }
+  small { display: block; font-size: clamp(1.15rem, 4.6vw, 1.4rem); color: #3d4a42; line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cevşen Hatmi Takvimi</h1>
+  <p id="msg">Takviminize eklemek için aşağıdaki düğmeye dokunun, açılan ekranda “Ekle”ye basın.</p>
+  <a class="btn" id="add" href="#">📅 Takvimi ekle</a>
+  <small>Takvim, okuyacağınız bölümü her gün kendiliğinden gösterir. Allah kabul etsin.</small>
+</main>
+<script>
+  const CALENDARS = [
+      "161db53f643638892ca166db5efeafd06263a6424020d8d47b717cd167db87bf",
+      "82379327af20fe1b28c2aec5ba4393d5dd875c8766949fe4a627589eebf0f45d",
+      "c622fb2a6c3afe1824a23fb3e920c71a9e62883e2d7a2f39ba340c9458c07204",
+      "967d49c0b5ebdafc12c73b5b6b6e2cf34c285b44f610da90e95b176e8cdb5bad",
+      "db47807a4822342d3fc67700f28d1b9c48972f1a51a1591113ec1be991179768",
+      "22d0b5eca749addd8bf726f2f9f3f2467ef7602862537ec6eca1cbff89cfa7c1",
+      "40e3b262290a33ccf64c9afd7109de2806f38184acebe8e014ceb5ea1813e38a",
+      "15286c93ae879b6a4c453007cd9b3633c0053e47596c77f9997a5db571d9a9cc",
+      "769666de33752dfbac1437a1b144c20edd8c1e928ee15c3d82dbdeb18e647bce",
+      "0a6c01e9407cce1ec308fd4697c2e4a1413aab59d1f5ff38a6a5a1a226c1d53b",
+      "7f9cbe49d65a421dfb23e19a795154f436afc8285eebdfaa1a1998fec1745d75",
+      "ef16823c15f446d35e77594e16f443c21963ea5ff3f6bf57a79d8b6d3b8d67cd",
+      "3b924b23e69c52b066a26765981310e06cea6fb5320193ed3ece8179bdc59d7e",
+      "ef05fa2a700053b567e457781bfd285294462ab5513b4d6ab922f9781c866c75"
+    ];
+  const n = parseInt((location.search.match(/\d+/) || [])[0], 10);
+  const a = document.getElementById("add");
+  if (!(n >= 1 && n <= 14)) {
+    document.getElementById("msg").textContent = "Bu link hatalı. Lütfen size linki gönderen kişiye haber verin.";
+    a.hidden = true;
+  } else {
+    const id = CALENDARS[n - 1] + "@group.calendar.google.com";
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    a.href = ios
+      ? "webcal://calendar.google.com/calendar/ical/" + encodeURIComponent(id) + "/public/basic.ics"
+      : "https://calendar.google.com/calendar/u/0?cid=" + btoa(id).replace(/=+$/, "");
+  }
+</script>
+</body>
+</html>
